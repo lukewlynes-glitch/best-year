@@ -1,6 +1,6 @@
 // Network first (so updates arrive), cache when there is no signal. Only touches its own caches:
 // other sites on this github.io address share the same storage.
-const CACHE='by27-shell-20261222135918',DATA='by27-data';
+const CACHE='by27-shell-20261222145144',DATA='by27-data';
 const FILES=['./','app.enc.json','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
