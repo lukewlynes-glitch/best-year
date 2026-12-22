@@ -40,8 +40,16 @@ async function open(raw){
 }
 async function boot(html){
   let snap='null';
-  try{const r=await (await caches.open('by27-data')).match('snapshot');if(r)snap=JSON.stringify(await r.json()).replace(/</g,'\\u003c')}catch(x){}
-  html=html.replace('<!--SNAPSHOT-->',()=>'<script>window.GARMIN='+snap+'<\/script>');
+  let z='',why='No watch numbers have reached this phone yet.';
+  try{
+    const c=await caches.open('by27-data'),p=await c.match('packed'),old=await c.match('snapshot');
+    let t=null;
+    if(p){z=await p.text();why='Watch numbers arrived but did not open: ';
+      t=await new Response(new Blob([b(z)]).stream().pipeThrough(new DecompressionStream('deflate'))).text()}
+    else if(old)t=await old.text();
+    if(t){snap=JSON.stringify(JSON.parse(t)).replace(/</g,'\\u003c');why=''}
+  }catch(x){why+=x.message||x}
+  html=html.replace('<!--SNAPSHOT-->',()=>'<script>window.GARMIN='+snap+';window.BY27='+JSON.stringify({z:z.slice(-40),why}).replace(/</g,'\\u003c')+'<\/script>');
   document.open();document.write(html);document.close();
 }
 const saved=localStorage.getItem(K);

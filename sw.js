@@ -1,6 +1,6 @@
 // Network first (so updates arrive), cache when there is no signal. Only touches its own caches:
 // other sites on this github.io address share the same storage.
-const CACHE='by27-shell-20261222145144',DATA='by27-data';
+const CACHE='by27-shell-20261222150511',DATA='by27-data';
 const FILES=['./','app.enc.json','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -20,11 +20,8 @@ self.addEventListener('fetch',e=>{
 });
 self.addEventListener('push',e=>e.waitUntil((async()=>{
   let d={};try{d=e.data.json()}catch(x){}
-  try{if(d.z){
-    const raw=Uint8Array.from(atob(d.z),c=>c.charCodeAt(0));
-    const txt=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
-    await (await caches.open(DATA)).put('snapshot',new Response(txt,{headers:{'Content-Type':'application/json'}}));
-  }}catch(x){}
+  // Store exactly what arrived; the app unpacks it when it opens.
+  try{if(d.z)await (await caches.open(DATA)).put('packed',new Response(d.z))}catch(x){}
   await self.registration.showNotification(d.t||'Best Year',{body:d.b||'Time for a check-in',tag:d.tag||'best-year',icon:'icon-512.png'});
 })()));
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{
